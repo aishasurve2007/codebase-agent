@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+data/raw_documents/
+data/eval/results*.json
+.DS_Store
+
+.vscode
