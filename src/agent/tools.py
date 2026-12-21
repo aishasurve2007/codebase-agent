@@ -68,7 +68,7 @@ class CodeTools:
         return out
 
     def get_definition(self, name):
-        name_l = name.lower()
+        name_l = name.strip().lower()
         # exact match first, then suffix match (so "create_token" finds "UserService.create_token")
         matches = [c for c in self.chunks if c["name"].lower() == name_l]
         if not matches:
@@ -76,6 +76,8 @@ class CodeTools:
                        if c["name"].lower().endswith("." + name_l) or name_l in c["name"].lower()]
         if not matches:
             return {"error": f"No definition found named '{name}'."}
+        # prefer real definitions over the per-file "module" context chunk
+        matches.sort(key=lambda c: c["type"] == "module")
         d = matches[0]
         return {
             "name": d["name"], "file": d["file"],
@@ -83,9 +85,19 @@ class CodeTools:
         }
 
     def dispatch(self, tool_name, args):
-        """Route a tool call from the LLM to the right implementation."""
-        if tool_name == "search_code":
-            return self.search_code(**args)
-        if tool_name == "get_definition":
-            return self.get_definition(**args)
-        return {"error": f"Unknown tool '{tool_name}'."}
+        """Route a tool call from the LLM to the right implementation.
+
+        Errors are returned to the model as data (not raised), so one bad tool
+        call -- a wrong argument name, an empty query -- doesn't crash the run;
+        the model sees the error and can retry.
+        """
+        try:
+            if tool_name == "search_code":
+                return self.search_code(query=args["query"])
+            if tool_name == "get_definition":
+                return self.get_definition(name=args["name"])
+            return {"error": f"Unknown tool '{tool_name}'."}
+        except KeyError as e:
+            return {"error": f"Missing argument {e} for tool '{tool_name}'."}
+        except Exception as e:  # keep the agent loop alive
+            return {"error": f"Tool '{tool_name}' failed: {e}"}

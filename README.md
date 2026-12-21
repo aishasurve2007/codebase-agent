@@ -20,7 +20,13 @@ splitting) and measured with an evaluation harness.
 
 ## Demo
 
-![demo](docs/demo.gif)
+Run the whole thing in one command against the bundled sample app
+(`demo/sample_app`): it answers questions with citations, then the agent writes
+pytest tests and runs them. See **[DEMO.md](DEMO.md)** for the recording script.
+
+```bash
+python demo.py
+```
 
 - **Ask the codebase** — "where are JWT tokens created?" → grounded answer citing
   `app/core/security.py:38-44`, with the actual code shown as a source.
@@ -93,10 +99,21 @@ cross-encoder reranker · OpenAI (`gpt-4.1-mini`, temperature 0)
 ## Run locally
 
 ```bash
-python -m venv .venv && .venv\Scripts\activate     # Windows
+python -m venv .venv
+.venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 echo OPENAI_API_KEY=sk-your-key > .env
-streamlit run app.py
+streamlit run app.py             # web app
+python demo.py                   # terminal demo on demo/sample_app
+```
+
+## Tests
+
+Offline tests (no API key, no model downloads) cover parsing, retrieval and
+the agent's tool-calling loop:
+
+```bash
+python -m pytest tests -q
 ```
 
 ## Evaluate
@@ -114,7 +131,10 @@ src/
 ├── agent/       tools (search_code, get_definition) + tool-calling workflow
 └── evaluation/  eval harness
 app.py           Streamlit UI (Ask + Generate tests)
+demo.py          one-command terminal demo
 evaluate.py      eval CLI
+demo/            sample_app (+ .zip) to demo on
+tests/           offline tests (fake embedder + fake LLM client)
 ```
 
 ## Limitations & roadmap

@@ -93,11 +93,16 @@ if uploaded:
         target = st.text_input("Function / class name", placeholder="e.g. create_access_token")
         if target and st.button("Generate tests"):
             from src.agent.tools import CodeTools
-            from src.agent.workflow import TestAgent
+            from src.agent.workflow import TestAgent, strip_code_fences
             with st.spinner("Agent reading the code and writing tests..."):
                 tools = CodeTools(chunks, models["embedder"], hybrid, models["reranker"])
-                tests = TestAgent(tools).generate_tests(target)
-            st.code(tests.replace("```python", "").replace("```", "").strip(), language="python")
+                agent = TestAgent(tools)
+                tests = agent.generate_tests(target)
+            if agent.trace:
+                st.caption("Agent steps: " + "  →  ".join(
+                    f"{name}({', '.join(str(v) for v in args.values())})"
+                    for name, args in agent.trace))
+            st.code(strip_code_fences(tests), language="python")
 
     with st.expander("Repository overview"):
         by_type = {}

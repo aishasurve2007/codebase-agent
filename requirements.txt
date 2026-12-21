@@ -1,5 +1,6 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
-openai==1.51.0
+openai==1.58.1
+streamlit==1.40.2
 python-dotenv==1.0.1
 numpy==1.26.4
 faiss-cpu==1.8.0.post1
@@ -9,4 +10,4 @@ transformers==4.44.2
 torch==2.4.1+cpu
 sentencepiece==0.2.0
 tree-sitter==0.23.2
-tree-sitter-python==0.23.6
+tree-sitter-python==0.23.6pytest==8.3.4

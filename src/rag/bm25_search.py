@@ -31,6 +31,8 @@ class BM25Retriever:
         scores = self.bm25.get_scores(tokens)
 
         results = []
+        if not tokens:
+            return results
         top_indexes = scores.argsort()[-k:][::-1]
         for idx in top_indexes:
             results.append({
