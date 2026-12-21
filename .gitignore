@@ -8,3 +8,4 @@ data/eval/results*.json
 .DS_Store
 
 .vscode
+demo/output/
