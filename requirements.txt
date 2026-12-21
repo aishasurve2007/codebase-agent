@@ -1,6 +1,7 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
 openai==1.58.1
 streamlit==1.40.2
+pyarrow==18.1.0
 python-dotenv==1.0.1
 numpy==1.26.4
 faiss-cpu==1.8.0.post1
