@@ -29,10 +29,18 @@ MAX_FILE_BYTES = 1_000_000  # ~1 MB
 
 
 def extract_zip(zip_path, dest_dir=None):
-    """Extract a .zip and return the directory it was extracted into."""
+    """Extract a .zip and return the repo root inside it.
+
+    GitHub/OS zips usually wrap everything in one top-level folder
+    (e.g. "my-repo-main/"). If so, return that folder so citations read
+    "app/core/security.py" instead of "my-repo-main/app/core/security.py".
+    """
     dest_dir = dest_dir or tempfile.mkdtemp(prefix="repo_")
     with zipfile.ZipFile(zip_path) as zf:
         zf.extractall(dest_dir)
+    entries = [e for e in os.listdir(dest_dir) if e != "__MACOSX"]
+    if len(entries) == 1 and os.path.isdir(os.path.join(dest_dir, entries[0])):
+        return os.path.join(dest_dir, entries[0])
     return dest_dir
 
 
@@ -41,8 +49,8 @@ def scan_python_files(root_dir):
     Walk root_dir and return a list of file records:
         {"path": absolute path, "rel_path": path relative to root, "source": text}
 
-    rel_path is what we'll show in citations later (e.g. "auth/service.py"),
-    so it must stay relative to the repo root, not the temp extraction folder.
+    rel_path is what we show in citations (e.g. "auth/service.py"), so it stays
+    relative to the repo root and always uses "/" -- same on Windows and Linux.
     """
     root = Path(root_dir)
     files = []
@@ -63,7 +71,7 @@ def scan_python_files(root_dir):
                 continue  # unreadable / weird encoding -> skip quietly
             files.append({
                 "path": str(full),
-                "rel_path": str(full.relative_to(root)),
+                "rel_path": full.relative_to(root).as_posix(),
                 "source": source,
             })
 

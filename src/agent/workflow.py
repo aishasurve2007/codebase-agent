@@ -32,6 +32,9 @@ Workflow:
 3. Import from the module path that matches the file you read, e.g. code in
    `app/core/security.py` -> `from app.core.security import create_access_token`.
    Make the tests runnable as-is: no network, no placeholders.
+4. Before answering, check every name you use is imported or defined
+   (e.g. if you call base64.urlsafe_b64decode, you must `import base64`).
+   Define helper functions above the tests that use them.
 
 Return ONLY the final pytest code in a single Python code block. Base the tests
 strictly on the real code you retrieved.
