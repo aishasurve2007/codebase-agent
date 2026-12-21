@@ -4,12 +4,15 @@ import streamlit as st
 
 st.set_page_config(page_title="Codebase Intelligence Agent", page_icon="🧭", layout="wide")
 
-# Bridge HF/Streamlit secrets to env (safe if neither exists).
-try:
-    if not os.getenv("OPENAI_API_KEY") and "OPENAI_API_KEY" in st.secrets:
-        os.environ["OPENAI_API_KEY"] = st.secrets["OPENAI_API_KEY"]
-except Exception:
-    pass
+# Load .env first (local runs), then fall back to Streamlit/HF secrets.
+from dotenv import load_dotenv
+load_dotenv()
+if not os.getenv("OPENAI_API_KEY"):
+    try:
+        if "OPENAI_API_KEY" in st.secrets:
+            os.environ["OPENAI_API_KEY"] = st.secrets["OPENAI_API_KEY"]
+    except Exception:
+        pass
 
 st.title("🧭 Codebase Intelligence Agent")
 st.write("Upload a Python repository (ZIP) and ask questions — answers come with exact file/line citations.")
